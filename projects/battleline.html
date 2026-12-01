@@ -59,21 +59,31 @@
 
         <h4>The Problem</h4>
         <p>
-
+        BattleLine has three phases that resolve during a turn (Movements, Special Abilities, and Attacks). 
+        While working on a new hero with a displacement ability, I noticed that if both players had this hero and tried to push each other, only the host player would actually push the opposing hero.
+        This also became apparent when a hero with a dash special ability would dodge an opposing special ability only half of the time.
         </p>
 
         <h4>My Approach</h4>
         <p>
-
+        After realizing that this was a major flaw in the game, I chose to rebuild the turn resolution system.
+        I wanted to create something that would be easily testable and result in expected outcomes to occur.
+        I realized that I would need to create a two-pass system where the heroes would run their action against a frozen version of the board, and then the actual effects would display on the screen.
+        This would need to happen three times throughout each turn so that each action type could resolve in an orderly fashion.
         </p>
 
         <ol class="tech-flow" aria-label="Phase resolution flow">
-          <li> </li> <!-- Type in what happens -->
+          <li>Players lock in their abilities</li>
+          <li>Hero action data gets sent with the frozen board state</li>
+          <li>Each hero decides what should result from their action</li>
+          <li>An effects list is created, holding the data for what should happen to each hero</li>
+          <li>The effects are applied to the game logic</li>
+          <li>Phase result handles the visuals</li>
         </ol>
 
 <pre class="tech-code"><code class="language-csharp">public PhaseResult SimulatePhase(BoardState board, IReadOnlyList&lt;HeroOrder&gt; orders, Phase phase)
 {
-    // 1. Decide: every hero looks at the same board. Nothing changes yet.
+    //1. Every hero looks at the frozen board state.
     var effects = new List&lt;IEffect&gt;();
     var actors = new List&lt;int&gt;();
 
@@ -103,17 +113,16 @@
         }
     }
 
-    // 2. Apply once. This is the only place the board changes.
+    //2. Applies all effects at once. This is the only place the board changes.
     var derived = board.Apply(effects);
     return new PhaseResult(phase, effects, derived, Snapshot(board), actors);
 }</code></pre>
 
         <h4>Why It Works</h4>
         <ul class="work__list">
-          <li><strong>Fair:</strong> no hero sees another hero's result before deciding, so list order can't change the outcome.</li>
-          <li><strong>One source of truth:</strong> all state changes happen in <code>board.Apply</code>, which makes bugs easy to trace.</li>
-          <li><strong>Logic separate from visuals:</strong> the returned <code>PhaseResult</code> holds the effects and a snapshot, so the visual layer animates from data instead of running game rules.</li>
-          <li><strong>Extensible:</strong> new heroes plug in through their own rules class; the simulation loop never changes.</li>
+          <li>Heroes no longer wait on another hero's action, so list order does not affect the outcome.</li>
+          <li>All state changes now occur in <code>board.Apply</code>, which makes debugging much simpler.</li>
+          <li>The logic and visuals used to be inside of the same function. Now, they are separated to allow the visual layer to run from data instead of from inside the game rules.</li>
         </ul>
 
         <!-- TODO: add a short GIF of one turn resolving, e.g.
