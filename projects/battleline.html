@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>BattleLine — Project</title>
   <link rel="stylesheet" href="../index.css" />
+  <link rel="stylesheet" href="../tech-breakdown.css" />
+  <link rel="stylesheet" href="https:cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
 </head>
 <body>
   <main class="project-page">
@@ -42,6 +44,84 @@
       <li>Revising code to create more modular architecture throughout the project</li>
     </ul>
 
+    <!-- Technical Breakdown -->
+    <section class="tech-breakdown" arialabelledby="tech-heading">
+      <h1 id="tech-heading">Technical Breakdown:</h1>
+
+      <ul class="tech-tags" aria-label="Technologies used">
+        <li>Unity C#</li>
+        <li>Netcode</li>
+        <li>C#</li>
+      </ul>
+
+      <article class="tech-feature">
+        <h3>Simulataneous Turn Resolution</h3>
+
+        <h4>The Problem</h4>
+        <p>
+
+        </p>
+
+        <h4>My Approach</h4>
+        <p>
+
+        </p>
+
+        <ol class="tech-flow" aria-label="Phase resolution flow">
+          <li> </li> <!-- Type in what happens -->
+        </ol>
+
+<pre class="tech-code"><code class="language-csharp">public PhaseResult SimulatePhase(BoardState board, IReadOnlyList&lt;HeroOrder&gt; orders, Phase phase)
+{
+    // 1. Decide: every hero looks at the same board. Nothing changes yet.
+    var effects = new List&lt;IEffect&gt;();
+    var actors = new List&lt;int&gt;();
+
+    if (phase == Phase.Movement)
+    {
+        effects.AddRange(MovementRules.Resolve(board, orders));
+    }
+    else
+    {
+        foreach (var order in orders)
+        {
+            var rules = RulesFor(board, order.UnitId);
+            if (rules == null || !board.GetUnitById(order.UnitId).IsAlive) continue;
+
+            switch (phase)
+            {
+                case Phase.Specials when order.Special.HasValue:
+                    actors.Add(order.UnitId);
+                    effects.AddRange(rules.Special(board, order.UnitId, order.Special.Value));
+                    break;
+                case Phase.DisplacementAttacks when order.Attack.HasValue &amp;&amp; rules.AttackDisplaces:
+                case Phase.Attacks when order.Attack.HasValue &amp;&amp; !rules.AttackDisplaces:
+                    actors.Add(order.UnitId);
+                    effects.AddRange(rules.Attack(board, order.UnitId, order.Attack.Value));
+                    break;
+            }
+        }
+    }
+
+    // 2. Apply once. This is the only place the board changes.
+    var derived = board.Apply(effects);
+    return new PhaseResult(phase, effects, derived, Snapshot(board), actors);
+}</code></pre>
+
+        <h4>Why It Works</h4>
+        <ul class="work__list">
+          <li><strong>Fair:</strong> no hero sees another hero's result before deciding, so list order can't change the outcome.</li>
+          <li><strong>One source of truth:</strong> all state changes happen in <code>board.Apply</code>, which makes bugs easy to trace.</li>
+          <li><strong>Logic separate from visuals:</strong> the returned <code>PhaseResult</code> holds the effects and a snapshot, so the visual layer animates from data instead of running game rules.</li>
+          <li><strong>Extensible:</strong> new heroes plug in through their own rules class; the simulation loop never changes.</li>
+        </ul>
+
+        <!-- TODO: add a short GIF of one turn resolving, e.g.
+        <img src="../images/battleline/turn-resolution.gif" alt="Two players' heroes moving and attacking at the same time" class="tech-media" />
+        -->
+      </article>
+    </section>
+
     <!-- Gallery: will display 2 columns when viewport >= 1220px -->
     <div class="gallery" aria-label="BattleLine screenshots">
       <div class="gallery-item">
@@ -68,5 +148,8 @@
       <a href="../index.html">Back to main page</a>
     </p>
   </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-csharp.min.js"></script>
 </body>
 </html>

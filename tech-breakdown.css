@@ -1,0 +1,130 @@
+
+/* --------------------------------------- */
+/* ----- Technical Breakdown (project pages) ----- */
+/* Reusable on every project page: same classes, same layout. */
+/* --------------------------------------- */
+
+.tech-breakdown {
+  margin: 4rem 0;
+  padding: 0;
+}
+
+/* Keep prose at a readable line length; code can be wider */
+.tech-breakdown p,
+.tech-breakdown .work__list {
+  max-width: var(--container-normal-width);
+}
+
+.tech-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  list-style: none;
+  margin: 1.2rem 0 3rem;
+}
+
+.tech-tags li {
+  padding: 0.3rem 1.2rem;
+  border: 1px solid var(--pink);
+  border-radius: 2rem;
+  font-size: 1.4rem;
+  color: var(--white);
+}
+
+.tech-feature {
+  margin-bottom: 5rem;
+}
+
+.tech-feature h4 {
+  margin: 2.4rem 0 0.4rem;
+  font-family: 'Jost', sans-serif;
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+
+/* Inline code inside sentences, e.g. board.Apply */
+.tech-feature :not(pre) > code {
+  padding: 0.1rem 0.5rem;
+  border-radius: 3px;
+  background: #2d2d2d;
+  font-size: 0.9em;
+}
+
+/* Flow diagram: horizontal steps with arrows, stacks on small screens */
+.tech-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 2.4rem; /* room for the arrows between steps */
+  list-style: none;
+  margin: 2.4rem 0;
+}
+
+.tech-flow li {
+  position: relative;
+  flex: 1 1 14rem;
+  padding: 1.2rem 1.4rem;
+  border: var(--border-light);
+  border-left: 3px solid var(--pink);
+  background: #252525;
+  color: var(--white);
+  font-family: 'Jost', sans-serif;
+}
+
+.tech-flow li span {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--font-stack);
+  font-size: 1.4rem;
+  color: var(--white-1);
+  opacity: 0.75;
+}
+
+.tech-flow li:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -1.2rem; /* center of the gap */
+  top: 50%;
+  transform: translate(50%, -50%);
+  font-size: 2rem;
+  color: var(--pink);
+  z-index: 1;
+}
+
+@media (max-width: 720px) {
+  .tech-flow { flex-direction: column; }
+  .tech-flow li { flex: 0 0 auto; } /* basis would become height when stacked */
+  .tech-flow li:not(:last-child)::after {
+    content: '↓';
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: -1.2rem;
+    transform: translate(-50%, 50%);
+  }
+}
+
+/* Code block: scrolls sideways instead of breaking the layout */
+.project-page pre.tech-code {
+  margin: 2.4rem 0;
+  padding: 2rem;
+  border-radius: 4px;
+  border-left: 3px solid var(--pink);
+  overflow-x: auto;
+  background: #2d2d2d; /* fallback if Prism's theme fails to load */
+  color: #ccc;
+  font-size: 1.4rem;
+  line-height: 1.5;
+  tab-size: 4;
+}
+
+.tech-media {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  margin: 2.4rem 0;
+  border-radius: 4px;
+}
